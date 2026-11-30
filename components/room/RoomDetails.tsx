@@ -1,6 +1,7 @@
 "use client";
 
 import { IRoom } from "@/backend/models/room";
+import { ICar } from "@/backend/models/car";
 import dynamic from "next/dynamic";
 import React from "react";
 import RoomImageSlider from "./RoomImageSider";
@@ -11,7 +12,8 @@ import ListReviews from "../review/ListReviews";
 import Rating from "../ui/Rating";
 
 interface Props {
-  data: { room: IRoom };
+  // data: { room: IRoom };
+  data: { room: ICar };
 }
 
 const RoomMap = dynamic(() => import("./RoomMap"), {

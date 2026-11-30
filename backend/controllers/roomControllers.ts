@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import Room, { IImage, IReview } from "../models/room";
+// import Room, { IImage, IReview } from "../models/room";
+import Car, { IImage, IReview } from "../models/car";
 import { catchAsyncErrors } from "../middlewares/catchAsyncErrors";
 import APIFilters from "../utils/apiFilters";
 import ErrorHandler from "../utils/errorHandler";
@@ -66,8 +67,8 @@ export const allRooms = catchAsyncErrors(
       queryStr[key] = val;
     });
 
-    const roomsCountPromise = Room.countDocuments().exec();
-    const apiFilters = new APIFilters(Room.find(), queryStr).search().filter();
+    const roomsCountPromise = Car.countDocuments().exec();
+    const apiFilters = new APIFilters(Car.find(), queryStr).search().filter();
     const filteredRoomsCountPromise = apiFilters.query.clone().countDocuments().exec();
 
     apiFilters.pagination(resPerPage);
@@ -91,7 +92,7 @@ export const allRooms = catchAsyncErrors(
 export const newRoom = catchAsyncErrors(async (req: NextRequest) => {
   await dbConnect({ throwOnError: true });
   const body = await req.json();
-  const room = await Room.create({
+  const room = await Car.create({
     ...getRoomInput(body),
     user: req.user._id,
   });
@@ -106,7 +107,7 @@ export const newRoom = catchAsyncErrors(async (req: NextRequest) => {
 export const getRoomDetail = catchAsyncErrors(
   async (request: NextRequest, { params }: { params: { id: string } }) => {
     await dbConnect({ throwOnError: true });
-    const room = await Room.findById(params.id)
+    const room = await Car.findById(params.id)
       .populate("reviews.user")
       .lean()
       .exec();
@@ -126,7 +127,7 @@ export const updateRoom = catchAsyncErrors(
   async (req: NextRequest, { params }: { params: { id: string } }) => {
     await dbConnect({ throwOnError: true });
     requireObjectId(params?.id, "room ID");
-    const room = await Room.findById(params.id);
+    const room = await Car.findById(params.id);
     const body = await req.json();
 
     if (!room) {
@@ -147,7 +148,7 @@ export const updateRoom = catchAsyncErrors(
 export const uploadRoomImages = catchAsyncErrors(
   async (req: NextRequest, { params }: { params: { id: string } }) => {
     await dbConnect({ throwOnError: true });
-    const room = await Room.findById(params.id);
+    const room = await Car.findById(params.id);
     const body = await req.json();
 
     if (!room) {
@@ -182,7 +183,7 @@ export const uploadRoomImages = catchAsyncErrors(
 export const deleteRoomImage = catchAsyncErrors(
   async (req: NextRequest, { params }: { params: { id: string } }) => {
     await dbConnect({ throwOnError: true });
-    const room = await Room.findById(params.id);
+    const room = await Car.findById(params.id);
     const body = await req.json();
 
     if (!room) {
@@ -218,7 +219,7 @@ export const deleteRoomImage = catchAsyncErrors(
 export const deleteRoom = catchAsyncErrors(
   async (request: NextRequest, { params }: { params: { id: string } }) => {
     await dbConnect({ throwOnError: true });
-    const room = await Room.findById(params.id);
+    const room = await Car.findById(params.id);
 
     if (!room) {
       return NextResponse.json({ message: "Room not found" }, { status: 404 });
@@ -259,7 +260,7 @@ export const createRoomReview = catchAsyncErrors(async (req: NextRequest) => {
     comment,
   };
 
-  const room = await Room.findById(roomId);
+  const room = await Car.findById(roomId);
   if (!room) {
     throw new ErrorHandler("Room not found", 404);
   }
@@ -315,7 +316,7 @@ export const getAllowReview = catchAsyncErrors(async (request: NextRequest) => {
 export const getAllRoomAdmin = catchAsyncErrors(
   async () => {
     await dbConnect({ throwOnError: true });
-    const rooms = await Room.find().lean().exec();
+    const rooms = await Car.find().lean().exec();
 
     return NextResponse.json({
       rooms,
@@ -329,7 +330,7 @@ export const getRoomReviews = catchAsyncErrors(async (req: NextRequest) => {
   const { searchParams } = new URL(req.url);
 
   const roomId = requireObjectId(searchParams.get("roomId"), "room ID");
-  const room = await Room.findById(roomId)
+  const room = await Car.findById(roomId)
     .select({ reviews: 1 })
     .lean()
     .exec();
@@ -351,7 +352,7 @@ export const deleteRoomReview = catchAsyncErrors(async (req: NextRequest) => {
   const roomId = requireObjectId(searchParams.get("roomId"), "room ID");
   const reviewId = requireObjectId(searchParams.get("id"), "review ID");
 
-  const room = await Room.findById(roomId).select({ reviews: 1 }).lean().exec();
+  const room = await Car.findById(roomId).select({ reviews: 1 }).lean().exec();
 
   if (!room) {
     throw new ErrorHandler("Room not found", 404);
@@ -371,7 +372,7 @@ export const deleteRoomReview = catchAsyncErrors(async (req: NextRequest) => {
           0
         ) / numOfReviews;
 
-  await Room.findByIdAndUpdate(roomId, { reviews, numOfReviews, ratings });
+  await Car.findByIdAndUpdate(roomId, { reviews, numOfReviews, ratings });
 
   return NextResponse.json({
     success: true,

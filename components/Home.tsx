@@ -1,5 +1,6 @@
 import RoomItem from "./room/RoomItem";
 import { IRoom } from "@/backend/models/room";
+import { ICar } from "@/backend/models/car";
 import CustomPagination from "./layout/CustomPagination";
 import Link from "next/link";
 import Search from "./Search";
@@ -9,7 +10,8 @@ interface Props {
     success: boolean;
     resPerPage: number;
     filteredRoomsCount: number;
-    rooms: IRoom[];
+    // rooms: IRoom[];
+    rooms: ICar[];
   };
   hasFilters?: boolean;
 }
